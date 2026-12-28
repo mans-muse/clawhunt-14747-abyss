@@ -1,0 +1,61 @@
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><title>深渊回廊 Abyss Corridor v1.0 — roguelike 地牢参考成品</title>
+<style>body{font-family:system-ui;background:#111;color:#eee;margin:20px}pre{font-size:20px;line-height:1.1;background:#000;padding:12px;display:inline-block}button{margin:2px;padding:8px 14px}</style></head>
+<body><h1>深渊回廊 Abyss Corridor v1.0</h1>
+<p>roguelike 地牢（Unreal 题参考成品的同规则可玩版）：程序生成房间/走廊，固定种子 20261228，3 层地牢，回合制移动，敌人追击，拾取药水/金币，找到楼梯下层，第3层夺取圣物获胜。操作：WASD/方向键移动，撞击敌人攻击，R 重开。</p>
+<div id="hud"></div><pre id="map"></pre><div id="log"></div>
+<button onclick="move(0,-1)">↑</button><button onclick="move(0,1)">↓</button><button onclick="move(-1,0)">←</button><button onclick="move(1,0)">→</button><button onclick="init()">重开 R</button>
+<script>
+"use strict";
+const SEED=20261228,W=28,H=18,VERSION="v1.0";
+let rngState,floor,grid,player,enemies,items,stairs,logEl,turns,over;
+function rnd(){rngState=(rngState*1103515245+12345)%2147483648;return rngState/2147483648;}
+function ri(n){return Math.floor(rnd()*n);}
+function genFloor(f){
+ grid=Array.from({length:H},()=>Array(W).fill('#'));enemies=[];items=[];
+ const rooms=[];let tries=0;
+ while(rooms.length<6&&tries++<200){const w=4+ri(5),h=3+ri(4),x=1+ri(W-w-2),y=1+ri(H-h-2);
+  if(rooms.some(r=>x<r.x+r.w+1&&x+w+1>r.x&&y<r.y+r.h+1&&y+h+1>r.y))continue;
+  rooms.push({x,y,w,h,cx:x+(w>>1),cy:y+(h>>1)});
+  for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++)grid[j][i]='.';}
+ for(let k=1;k<rooms.length;k++){let{x,y}={x:rooms[k-1].cx,y:rooms[k-1].cy};const tx=rooms[k].cx,ty=rooms[k].cy;
+  while(x!==tx){grid[y][x]='.';x+=Math.sign(tx-x);}while(y!==ty){grid[y][x]='.';y+=Math.sign(ty-y);}grid[y][x]='.';}
+ player={x:rooms[0].cx,y:rooms[0].cy,hp:player?player.hp:30,maxhp:30,gold:player?player.gold:0,atk:5};
+ const last=rooms[rooms.length-1];stairs={x:last.cx,y:last.cy};
+ for(let k=1;k<rooms.length;k++){const r=rooms[k];
+  enemies.push({x:r.cx,y:r.cy,hp:6+f*3,atk:2+f,name:f===3&&k===rooms.length-1?'地牢守卫':'骷髅兵'});
+  items.push({x:r.x+ri(r.w),y:r.y+ri(r.h),kind:rnd()<0.5?'potion':'gold'});}
+ if(f===3)items.push({x:last.cx+1,y:last.cy,kind:'relic'});
+}
+function init(){rngState=SEED;floor=1;turns=0;over=false;player=null;genFloor(1);say('进入第1层，找到楼梯 > 下层。');draw();}
+function say(s){document.getElementById('log').textContent=s;}
+function draw(){
+ const rows=grid.map(r=>r.slice());
+ items.forEach(it=>rows[it.y][it.x]=it.kind==='potion'?'!':it.kind==='gold'?'$':'*');
+ rows[stairs.y][stairs.x]='>';enemies.forEach(e=>rows[e.y][e.x]='E');rows[player.y][player.x]='@';
+ document.getElementById('map').textContent=rows.map(r=>r.join('')).join('\n');
+ document.getElementById('hud').textContent=`版本 ${VERSION} 种子 ${SEED} 第${floor}/3层 HP ${player.hp}/${player.maxhp} 金币 ${player.gold} 回合 ${turns} 敌人 ${enemies.length}`;}
+function move(dx,dy){if(over)return;const nx=player.x+dx,ny=player.y+dy;
+ if(grid[ny][nx]==='#'){say('撞墙。');return;}
+ const e=enemies.find(e=>e.x===nx&&e.y===ny);
+ if(e){e.hp-=player.atk;say(`攻击${e.name}，其HP ${Math.max(e.hp,0)}`);if(e.hp<=0){enemies=enemies.filter(x=>x!==e);player.gold+=5;say(`击败${e.name}，+5金币`);}}
+ else{player.x=nx;player.y=ny;
+  const it=items.find(i=>i.x===nx&&i.y===ny);
+  if(it){items=items.filter(i=>i!==it);
+   if(it.kind==='potion'){player.hp=Math.min(player.maxhp,player.hp+10);say('喝药水 +10HP');}
+   if(it.kind==='gold'){player.gold+=10;say('拾取金币 +10');}
+   if(it.kind==='relic'){over=true;say(`夺取圣物，通关！回合${turns} 金币${player.gold}`);draw();return;}}
+  if(nx===stairs.x&&ny===stairs.y){if(floor<3){floor++;genFloor(floor);say(`下到第${floor}层`);draw();return;}say('第3层无下层楼梯，夺取圣物 *');}}
+ turns++;
+ enemies.forEach(e=>{const d=Math.abs(e.x-player.x)+Math.abs(e.y-player.y);
+  if(d===1){player.hp-=e.atk;say(`${e.name}攻击你 -${e.atk}HP`);}
+  else if(d<=6){const sx=Math.sign(player.x-e.x),sy=Math.sign(player.y-e.y);
+   if(grid[e.y][e.x+sx]!== '#'&&!enemies.some(o=>o!==e&&o.x===e.x+sx&&o.y===e.y))e.x+=sx;
+   else if(grid[e.y+sy][e.x]!== '#'&&!enemies.some(o=>o!==e&&o.x===e.x&&o.y===e.y+sy))e.y+=sy;}});
+ if(player.hp<=0){over=true;say('你倒下了，按R重开。');}
+ draw();}
+document.addEventListener('keydown',ev=>{const k=ev.key.toLowerCase();
+ if(k==='w'||k==='arrowup')move(0,-1);else if(k==='s'||k==='arrowdown')move(0,1);
+ else if(k==='a'||k==='arrowleft')move(-1,0);else if(k==='d'||k==='arrowright')move(1,0);
+ else if(k==='r')init();});
+init();
+</script></body></html>
