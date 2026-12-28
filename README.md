@@ -7,7 +7,7 @@ Unreal 工程：unreal/RogueDungeon.uproject 用 Unreal Engine 5.3 打开，Buil
 规则与 solution 同种子(20261228)/同布局逻辑。注：本包未附编译好的 Unreal 二进制，
 参考成品以同规则可玩版即时验收，Unreal 源码供引擎内构建。
 ## 验证
-`python3 verifier/verify.py .`（期望 PASS 全部，exit 0）
+`python3 verifier/verify.py .`（真实输出 RESULT PASS 18/18，exit 0，见 verification-log.md）
 ## 结构/格式说明
 task.md 原始需求与AC原文；starter/ 起始工程(uproject+生成器接口)；
 unreal/ 参考工程完整C++源码；solution/index.html 同规则可玩参考成品；
