@@ -1,0 +1,5 @@
+{"version":"v1.0","seed":20261228,"frames":[
+{"t":1,"scene":"floor1","screen":"房间+走廊生成，玩家@在首房","action":"D向右移动","result":"位置更新，回合+1"},
+{"t":2,"scene":"floor1","screen":"敌人E在曼哈顿6内","action":"撞击敌人","result":"敌人HP-5，击败+5金币"},
+{"t":3,"scene":"floor1","screen":"楼梯>在末房","action":"踩楼梯","result":"进入第2层重新生成"},
+{"t":4,"scene":"floor3","screen":"圣物*在末房","action":"拾取圣物","result":"通关结算回合/金币"}]}
