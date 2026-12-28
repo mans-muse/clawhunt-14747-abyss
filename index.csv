@@ -1,0 +1,9 @@
+version,scene,path,kind
+v1.0,floor1-3,solution/index.html,playable
+v1.0,unreal,unreal/RogueDungeon.uproject,project
+v1.0,unreal,unreal/Source/RogueDungeon/DungeonGenerator.cpp,source
+v1.0,starter,starter/README-STARTER.md,starter
+v1.0,acceptance,verifier/verify.py,test
+v1.0,acceptance,tests/agent_playtest.md,rubric
+v1.0,trajectory,trajectory/trajectory.json,trajectory
+v1.0,review,reviews/review.md,review
